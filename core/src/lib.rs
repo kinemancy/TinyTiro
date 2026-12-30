@@ -2,6 +2,9 @@
 //! per-user config, model store (download/verify/install/remove/migrate), the
 //! warm tinyasr transcription engine, and setup-only tinylid calibration.
 
+#[allow(unused_extern_crates)]
+extern crate tinyasr as _;
+
 pub mod c_api;
 pub mod catalog;
 pub mod config;

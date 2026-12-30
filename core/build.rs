@@ -18,7 +18,6 @@ fn main() {
         .map(PathBuf::from)
         .unwrap_or_else(|_| root.join("tinyasr").join("target").join("release"));
     println!("cargo:rustc-link-search=native={}", lib_dir.display());
-    println!("cargo:rustc-link-lib=static=tinyasr");
     let target_os = env::var("CARGO_CFG_TARGET_OS").unwrap_or_default();
     if target_os == "macos" || target_os == "ios" {
         println!("cargo:rustc-link-lib=c++");
