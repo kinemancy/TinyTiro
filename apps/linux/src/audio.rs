@@ -24,7 +24,9 @@ impl LinuxAudioCapture {
         let host = cpal::default_host();
         let device = host
             .default_input_device()
-            .ok_or_else(|| "No default microphone found (check PipeWire/PulseAudio/ALSA).".into())?;
+            .ok_or_else(|| {
+                "No default microphone found (check PipeWire/PulseAudio/ALSA).".to_string()
+            })?;
         let supported = device
             .default_input_config()
             .map_err(|e| format!("Could not read default mic format: {e}"))?;

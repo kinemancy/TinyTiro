@@ -186,10 +186,10 @@ fn run_linux() {
     let mut hud_hide_at: Option<Instant> = None;
     let mut sync = DebouncedSync::default();
 
-    let mut handle_toggle = |state: &mut AppState,
-                             capture: &mut Option<audio::LinuxAudioCapture>,
-                             x11_backend: &mut Option<x11::X11Backend>,
-                             tray_state: &mut tray::LinuxTray| {
+    let handle_toggle = |state: &mut AppState,
+                         capture: &mut Option<audio::LinuxAudioCapture>,
+                         x11_backend: &mut Option<x11::X11Backend>,
+                         tray_state: &mut tray::LinuxTray| {
         match *state {
             AppState::Idle | AppState::Error => match audio::LinuxAudioCapture::start_default() {
                 Ok(cap) => {
@@ -279,7 +279,9 @@ fn run_linux() {
                                         .language(&next)
                                         .map(|l| l.native_name.clone())
                                         .unwrap_or_else(|| next.clone());
-                                    (next, HudModel::build(&next, &native, idx, c.config.active.len()))
+                                    let model =
+                                        HudModel::build(&next, &native, idx, c.config.active.len());
+                                    (next, model)
                                 })
                             } else {
                                 None

@@ -443,9 +443,7 @@ fn run_windows() {
                 if let Ok(mut q) = queue_for_ipc.lock() {
                     q.push(cmd);
                 }
-                unsafe {
-                    PostMessageW(hwnd_addr as HWND, WM_APP_IPC, 0, 0);
-                }
+                PostMessageW(hwnd_addr as HWND, WM_APP_IPC, 0, 0);
             }
             let (st, lang) = snap_for_ipc
                 .lock()

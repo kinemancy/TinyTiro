@@ -11,12 +11,12 @@ use tinytiro_desktop::platform::{HotkeyService, HudService, PasteResult, PasteSe
 use x11rb::connection::Connection;
 use x11rb::protocol::xproto::{
     ChangeGCAux, ChangeWindowAttributesAux, ConnectionExt, CreateGCAux, CreateWindowAux,
-    GrabMode, Keycode, Keysym, ModMask, Window, WindowClass, COPY_DEPTH_FROM_PARENT,
+    GrabMode, Keycode, Keysym, ModMask, Window, WindowClass,
 };
 use x11rb::protocol::xtest::ConnectionExt as XTestExt;
 use x11rb::protocol::Event;
 use x11rb::rust_connection::RustConnection;
-use x11rb::wrapper::ConnectionExt as WrapperExt;
+use x11rb::COPY_DEPTH_FROM_PARENT;
 
 const HUD_W: u16 = 300;
 const HUD_H: u16 = 64;
