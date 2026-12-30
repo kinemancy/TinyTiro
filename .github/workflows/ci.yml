@@ -48,8 +48,18 @@ jobs:
         run: ./scripts/build-tinyasr.sh
       - name: Run workspace unit tests (core + desktop)
         run: cargo test -p tinytiro-desktop -p tinytiro-cli
-      - name: Check Windows shell crate
-        run: cargo check --manifest-path apps/windows/Cargo.toml
+      - name: Build Windows shell and CLI (release)
+        run: |
+          cargo build --release -p tinytiro-cli
+          cargo build --release --manifest-path apps/windows/Cargo.toml
+      - name: Package Windows portable zip
+        run: pwsh -NoProfile -ExecutionPolicy Bypass -File ./scripts/package-windows.ps1
+      - name: Upload Windows sample build
+        uses: actions/upload-artifact@v4
+        with:
+          name: TinyTiro-Windows
+          path: build/TinyTiro-Windows.zip
+          if-no-files-found: error
 
   linux:
     runs-on: ubuntu-24.04
@@ -64,10 +74,22 @@ jobs:
             libasound2-dev libdbus-1-dev \
             libfontconfig1-dev libfreetype-dev \
             libx11-dev libxcb-shape0-dev libxcb-xfixes0-dev libxkbcommon-dev \
-            libxtst-dev xvfb
+            libxtst-dev
       - name: Build pinned tinyasr
         run: ./scripts/build-tinyasr.sh
       - name: Run workspace unit tests (core + desktop)
         run: cargo test -p tinytiro-desktop -p tinytiro-cli
-      - name: Check Linux shell crate under Xvfb
-        run: xvfb-run -a cargo check --manifest-path apps/linux/Cargo.toml
+      - name: Build Linux shell and CLI (release)
+        run: |
+          cargo build --release -p tinytiro-cli
+          cargo build --release --manifest-path apps/linux/Cargo.toml
+      - name: Package Linux sample build
+        run: ./scripts/package-linux.sh
+      - name: Upload Linux sample build
+        uses: actions/upload-artifact@v4
+        with:
+          name: TinyTiro-Linux
+          path: |
+            build/TinyTiro-Linux.tar.gz
+            build/tinytiro_0.1.0-dev_amd64.deb
+          if-no-files-found: error

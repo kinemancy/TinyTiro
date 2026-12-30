@@ -5,7 +5,7 @@ $ErrorActionPreference = "Stop"
 
 $Root = Split-Path -Parent $PSScriptRoot
 $OutDir = Join-Path $Root "build\windows-portable"
-$ZipPath = Join-Path $Root "build\TinyTiro-0.1.0-dev-win-x64.zip"
+$ZipPath = Join-Path $Root "build\TinyTiro-Windows.zip"
 
 if (Test-Path $OutDir) { Remove-Item -Recurse -Force $OutDir }
 New-Item -ItemType Directory -Force -Path $OutDir | Out-Null

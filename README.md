@@ -8,8 +8,8 @@ Named after Marcus Tullius Tiro, Cicero’s secretary, known for taking dictatio
 
 <p>
 <a href="https://github.com/kinemancy/TinyTiro/releases/latest/download/TinyTiro-macOS.zip"><img alt="Download sample build for macOS" src="https://img.shields.io/badge/Download%20for%20macOS-sample%20build-000000?style=for-the-badge&amp;logo=apple&amp;logoColor=white"></a>
-<img alt="Windows: in development" src="https://img.shields.io/badge/Windows-in%20development-6e7781?style=for-the-badge&amp;logo=windows&amp;logoColor=white">
-<img alt="Linux: in development" src="https://img.shields.io/badge/Linux-in%20development-6e7781?style=for-the-badge&amp;logo=linux&amp;logoColor=white">
+<a href="https://github.com/kinemancy/TinyTiro/releases/latest/download/TinyTiro-Windows.zip"><img alt="Download sample build for Windows" src="https://img.shields.io/badge/Download%20for%20Windows-sample%20build-000000?style=for-the-badge&amp;logo=windows&amp;logoColor=white"></a>
+<a href="https://github.com/kinemancy/TinyTiro/releases/latest/download/TinyTiro-Linux.tar.gz"><img alt="Download sample build for Linux" src="https://img.shields.io/badge/Download%20for%20Linux-sample%20build-000000?style=for-the-badge&amp;logo=linux&amp;logoColor=white"></a>
 </p>
 
 
@@ -30,10 +30,10 @@ Named after Marcus Tullius Tiro, Cicero’s secretary, known for taking dictatio
 | Platform | Availability | Notes |
 | --- | --- | --- |
 | **macOS 14+** | Sample build via GitHub Releases | Apple silicon (`arm64`) sample package from `scripts/package-macos.sh`; ad-hoc signed and not notarized. First launch may require right-click **Open**. |
-| **Windows 10/11 x64** | In development | Source shell and shared UI/state crate are present; native build/runtime verification is pending. No downloadable build yet. |
-| **Linux (X11 / Wayland)** | In development | Source shell is present; X11 supports global hotkeys and paste, Wayland uses a desktop shortcut plus clipboard/notification workflow. Native verification is pending. No downloadable build yet. |
+| **Windows 10/11 x64** | Sample build via GitHub Releases | Portable unsigned `TinyTiro-Windows.zip` built and packaged in Windows CI (`tinytiro-windows.exe` + `tinytiro.exe`). No installer yet; native runtime verification checklist still in progress. |
+| **Linux (X11 / Wayland)** | Sample build via GitHub Releases | `TinyTiro-Linux.tar.gz` built and packaged in Ubuntu 24.04 CI, plus a `tinytiro_0.1.0-dev_amd64.deb` artifact. X11 supports global hotkeys and paste; Wayland uses a desktop shortcut plus clipboard/notification workflow. Native runtime verification checklist still in progress. |
 
-> No GitHub Release has been published from this commit yet. To publish a sample macOS build yourself, see [Uploading a sample macOS build](#uploading-a-sample-macos-build).
+> No GitHub Release has been published from this commit yet. Linux and Windows CI builds check out and produce sample packages on every code change; publishing a GitHub Release attaches those packages to the release automatically. See [Publishing sample builds](#publishing-sample-builds).
 
 ## Screenshots
 
@@ -50,13 +50,27 @@ Named after Marcus Tullius Tiro, Cicero’s secretary, known for taking dictatio
 
 </details>
 
-## Quick start (macOS)
+## Quick start
+
+### macOS
 
 1. Download the sample build from the **Download for macOS** button above, unzip it, and move `TinyTiro.app` to `/Applications` (or `~/Applications`).
 2. Open the app. Because the sample build is ad-hoc signed, the first launch may need **right-click → Open**, or **System Settings → Privacy & Security → Open Anyway**.
 3. Onboarding opens with **English** selected and no packs downloaded. Click **Download** next to the current language (shared models arrive with the first pack), or add another language and download its pack. Grant permissions when prompted.
 4. Click into any text field, press `⌥Space`, speak, and press `⌥Space` again. The exact transcript is pasted and left on the clipboard.
 5. Use `⌥⇧Space` while idle to cycle active languages, or open **Manage Languages…** from the menu bar item to add, reorder, remove, repair, or calibrate languages. **Launch at Login** is off unless you turn it on.
+
+### Windows
+
+1. Download `TinyTiro-Windows.zip` from the **Download for Windows** button above and extract it. Because the sample build is unsigned, SmartScreen may show a warning: choose **More info → Run anyway**. No installer or administrator rights are required.
+2. Run `tinytiro-windows.exe`. Onboarding starts with **English** selected and downloads nothing until you confirm. Enable microphone access in **Settings → Privacy & security → Microphone → Let desktop apps access your microphone** if prompted.
+3. Click into a text field, press `Ctrl+Alt+Space`, speak, and press `Ctrl+Alt+Space` again. The exact transcript is pasted and left on the clipboard. Use `Ctrl+Alt+Shift+Space` while idle to cycle languages; run `tinytiro.exe toggle` from the extracted folder to toggle via IPC.
+
+### Linux
+
+1. Download `TinyTiro-Linux.tar.gz` from the **Download for Linux** button above and extract it (`tar -xzf TinyTiro-Linux.tar.gz`), or install the `.deb` artifact from the release or CI run.
+2. Run `./TinyTiro-Linux/tinytiro-linux`. Onboarding starts with **English** selected and downloads nothing until you confirm.
+3. **X11:** press `Ctrl+Alt+Space` to dictate and `Ctrl+Alt+Shift+Space` to cycle languages. **Wayland:** bind a desktop shortcut to `tinytiro toggle`; the transcript is copied to the clipboard with a notification to press `Ctrl+V`. See the [Linux verification checklist](docs/verification-linux.md) for session details and packaging notes.
 
 ## Required permissions
 
@@ -66,9 +80,9 @@ Named after Marcus Tullius Tiro, Cicero’s secretary, known for taking dictatio
 | **macOS** | **Accessibility** | Lets TinyTiro paste the transcript into the active app with a synthesized `⌘V`. Without it, the transcript stays on your clipboard. Manage in **System Settings → Privacy & Security → Accessibility**. |
 | **macOS** | **Notifications** (recommended) | Shows no-speech, missing-pack, setup-error, and other status messages. |
 | **macOS** | **Launch at Login** (optional) | Registers TinyTiro with `SMAppService` only when you toggle it on. Off by default. |
-| **Windows** (in development) | **Microphone access** | Enable **Settings → Privacy & security → Microphone → Let desktop apps access your microphone**. No administrator rights are required. Elevated windows cannot receive simulated paste; the transcript stays on the clipboard. |
-| **Linux X11** (in development) | **Microphone**, **X11 input** | Captures audio through PipeWire/PulseAudio/ALSA and uses X11 global hotkeys (`XGrabKey`) and synthetic `Ctrl+V` (`XTest`). |
-| **Linux Wayland** (in development) | **Microphone**, **desktop shortcut**, **notifications** | Bind a desktop shortcut to `tinytiro toggle`. Wayland does not allow global key grabs or synthetic paste, so the transcript is copied to the clipboard with a notification to press `Ctrl+V`. |
+| **Windows** | **Microphone access** | Enable **Settings → Privacy & security → Microphone → Let desktop apps access your microphone**. No administrator rights are required. Elevated windows cannot receive simulated paste; the transcript stays on the clipboard. |
+| **Linux X11** | **Microphone**, **X11 input** | Captures audio through PipeWire/PulseAudio/ALSA and uses X11 global hotkeys (`XGrabKey`) and synthetic `Ctrl+V` (`XTest`). |
+| **Linux Wayland** | **Microphone**, **desktop shortcut**, **notifications** | Bind a desktop shortcut to `tinytiro toggle`. Wayland does not allow global key grabs or synthetic paste, so the transcript is copied to the clipboard with a notification to press `Ctrl+V`. |
 
 Network access is used only when you download or repair a language pack or the optional calibration model; model URLs point to a pinned tinyasr commit on GitHub.
 
@@ -77,7 +91,7 @@ Network access is used only when you download or repair a language pack or the o
 - **Shared Rust core (`core/`, crate `tinytiro-core`):** catalogue and manifest loading, model store (download, SHA-256 verification, probing, atomic install, cancel/retry, remove), schema-1 JSON config, active-language cycle and ordering, warm tinyasr session management, transcript joining through `shared/tinyasr_join.c`, setup-only `tinylid` calibration, and verified reuse of an existing `~/.local/share/tinyasr/models/` cache on first launch. Exposes a C ABI in `core/include/tinytiro_core.h`.
 - **macOS shell (`apps/macos/`):** native Swift/AppKit menu-bar app (`com.kinemancy.tinytiro`, macOS 14+) over the core C ABI. Carbon global hotkeys, `AVAudioEngine` capture (16 kHz mono float32 in memory), `CGEvent` paste, `UNUserNotificationCenter`, and `SMAppService`. The interface follows the tokenized design system in [`DESIGN.md`](DESIGN.md).
 - **CLI (`cli/`):** the `tinytiro` command over `tinytiro-core` (`status`, `packs`, `language`, `model`, `transcribe`, IPC commands), plus the C probe harness `cli/tinyasr-cli.c`.
-- **Windows and Linux shells (`apps/windows/`, `apps/linux/`):** Rust shells sharing `apps/desktop` logic and the Slint interface in `apps/desktop/ui/`. Both are source-ready but still need native platform verification.
+- **Windows and Linux shells (`apps/windows/`, `apps/linux/`):** Rust shells sharing `apps/desktop` logic and the Slint interface in `apps/desktop/ui/`. Both build and package in CI as sample builds; native platform runtime verification is still being completed.
 
 ### Languages, packs, and calibration
 
@@ -159,6 +173,37 @@ Requirements: Xcode or Command Line Tools (`swiftc`, `clang`), Rust/Cargo, Pytho
 
 `build-app.sh` compiles directly to `build/TinyTiro.app/Contents/MacOS/TinyTiro`, signs with the first `Apple Development` identity it finds or ad-hoc (`CODESIGN_IDENTITY=...`), and installs to `~/Applications/TinyTiro.app` unless `SKIP_INSTALL=1` is set. `LICENSE`, `LICENSE-tinyasr`, and `NOTICE.txt` are copied into the app bundle.
 
+### Windows 10/11 x64
+
+Requirements: Rust with the MSVC toolchain, Visual Studio C++ build tools, Git Bash (used by `build-tinyasr.sh`), and PowerShell.
+
+```bash
+./scripts/build-tinyasr.sh
+cargo build --release -p tinytiro-cli
+cargo build --release --manifest-path apps/windows/Cargo.toml
+pwsh -NoProfile -ExecutionPolicy Bypass -File ./scripts/package-windows.ps1
+```
+
+This produces `build/TinyTiro-Windows.zip`. The Windows CI job runs the same build and package steps on `windows-latest` and uploads the zip as a workflow artifact.
+
+### Linux (X11 / Wayland)
+
+Requirements on Ubuntu 24.04: Rust, `pkg-config`, and the Slint/audio/X11 build dependencies:
+
+```bash
+sudo apt-get install -y \
+  pkg-config libasound2-dev libdbus-1-dev \
+  libfontconfig1-dev libfreetype-dev \
+  libx11-dev libxcb-shape0-dev libxcb-xfixes0-dev libxkbcommon-dev \
+  libxtst-dev
+./scripts/build-tinyasr.sh
+cargo build --release -p tinytiro-cli
+cargo build --release --manifest-path apps/linux/Cargo.toml
+./scripts/package-linux.sh
+```
+
+This produces `build/TinyTiro-Linux.tar.gz` and `build/tinytiro_0.1.0-dev_amd64.deb`. The Linux CI job runs the same build and package steps on `ubuntu-24.04` and uploads both as workflow artifacts.
+
 ### Tests
 
 ```bash
@@ -166,11 +211,19 @@ cargo test --workspace    # 23 Rust tests: 9 core + 14 desktop shared logic
 ./tests/run-all.sh        # 114 checks: tinyasr-cli (19) + TinyTiro.app (66) + tinytiro CLI (29)
 ```
 
-Automated checks cover everything that does not need live permissions or a physical GUI session. Manual verification steps are in [`docs/verification.md`](docs/verification.md); platform checklists for the in-progress shells are in [`docs/verification-windows.md`](docs/verification-windows.md) and [`docs/verification-linux.md`](docs/verification-linux.md).
+Automated checks cover everything that does not need live permissions or a physical GUI session. Manual verification steps are in [`docs/verification.md`](docs/verification.md); platform checklists for the Windows and Linux sample shells are in [`docs/verification-windows.md`](docs/verification-windows.md) and [`docs/verification-linux.md`](docs/verification-linux.md).
 
-## Uploading a sample macOS build
+## Publishing sample builds
 
-Sample builds are distributed as GitHub Releases assets named `TinyTiro-macOS.zip`. Build a clean, ad-hoc signed app (so no personal signing certificate is included), package it, and publish a pre-release:
+Sample builds are distributed as GitHub Releases assets so the download buttons above resolve via `releases/latest/download/...`. `.github/workflows/ci.yml` builds and packages Linux and Windows sample binaries on every code change and uploads them as workflow artifacts (`TinyTiro-Windows`, `TinyTiro-Linux`).
+
+When a GitHub Release is published, `.github/workflows/release.yml` rebuilds and attaches these assets to it:
+
+- `TinyTiro-Windows.zip`
+- `TinyTiro-Linux.tar.gz`
+- `tinytiro_0.1.0-dev_amd64.deb`
+
+The macOS sample is still built and uploaded locally. Build a clean, ad-hoc signed app (so no personal signing certificate is included), package it, and publish a pre-release:
 
 ```bash
 CODESIGN_IDENTITY=- SKIP_INSTALL=1 ./scripts/build-app.sh
@@ -181,7 +234,7 @@ gh release create v0.1.0-macos-sample build/TinyTiro-macOS.zip \
   --notes "Apple silicon sample build for macOS 14+. Ad-hoc signed and not notarized; right-click Open on first launch."
 ```
 
-Or use the GitHub web interface: **Releases → Draft a new release**, create tag `v0.1.0-macos-sample`, mark it **Set as a pre-release**, attach `build/TinyTiro-macOS.zip`, and publish. The release asset name must match the download button link. Never commit the zip; `build/` is ignored.
+Or use the GitHub web interface: **Releases → Draft a new release**, create the tag (for example `v0.1.0-macos-sample`), mark it **Set as a pre-release**, attach `build/TinyTiro-macOS.zip`, and publish. Once published, the release workflow attaches the Windows and Linux assets automatically; you can also attach those manually from the CI workflow artifacts. Asset names must match the download button links. Never commit built packages; `build/` is ignored.
 
 ## Current build status
 
@@ -191,9 +244,10 @@ As of **2026-12-30**:
 | --- | --- |
 | macOS app (Swift/AppKit) | Builds, signs, and passes headless pipeline, hotkey, IPC, and language-cycle self-tests. Live fresh-account verification of Microphone/Accessibility grants, physical hotkeys, paste into other apps, and VoiceOver/Increased Contrast/Reduce Motion is still recommended before a broader release. |
 | Shared Rust core and CLI | Automated tests passing (`cargo test --workspace`: 23; `./tests/run-all.sh`: 114). Manifest and catalogue check passes for 38 packs / 94 languages / 3 shared files. |
-| macOS sample packaging | `scripts/package-macos.sh` verified to produce `build/TinyTiro-macOS.zip`; release upload is manual. |
-| Windows shell | Source present; CI compile check configured. Native build, permissions, hotkey, paste, and packaging verification not completed yet. |
-| Linux shell | Source present; X11 and Wayland flows implemented in source and CI compile check configured. Native runtime verification not completed yet. |
+| macOS sample packaging | `scripts/package-macos.sh` verified to produce `build/TinyTiro-macOS.zip`; macOS release upload is manual. |
+| CI release packaging | Linux and Windows CI builds check out and produce sample packages (`TinyTiro-Linux.tar.gz`, `tinytiro_0.1.0-dev_amd64.deb`, `TinyTiro-Windows.zip`) as workflow artifacts; publishing a release attaches them automatically. |
+| Windows shell | Release build and portable zip packaging run in CI; native permissions, hotkey, paste, and runtime verification remain on the [Windows checklist](docs/verification-windows.md). |
+| Linux shell | Release build and package generation run in CI; X11 and Wayland flows are implemented in source, with native runtime verification remaining on the [Linux checklist](docs/verification-linux.md). |
 
 ## Design and licensing
 

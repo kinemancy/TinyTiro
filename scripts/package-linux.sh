@@ -1,5 +1,5 @@
 #!/bin/bash
-# Packages TinyTiro for Linux x86_64 (.deb layout + checksums; AppImage when linuxdeploy is installed).
+# Packages TinyTiro for Linux x86_64 as TinyTiro-Linux.tar.gz and a .deb.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -32,7 +32,9 @@ Description: Local hotkey dictation over tinyasr (X11 full, Wayland via DE short
 EOF
 
 cp "$BIN" "$STAGE/usr/bin/tinytiro-linux"
-[ -x "$CLI" ] && cp "$CLI" "$STAGE/usr/bin/tinytiro"
+if [ -x "$CLI" ]; then
+    cp "$CLI" "$STAGE/usr/bin/tinytiro"
+fi
 cp "$ROOT/LICENSE" "$ROOT/LICENSE-tinyasr" "$ROOT/NOTICE" "$STAGE/usr/share/doc/tinytiro/"
 cp "$ROOT/docs/verification-linux.md" "$STAGE/usr/share/doc/tinytiro/"
 
@@ -42,3 +44,16 @@ if command -v dpkg-deb >/dev/null 2>&1; then
 else
     echo "dpkg-deb not found; staged package tree at $STAGE"
 fi
+
+TAR_STAGE="$ROOT/build/TinyTiro-Linux"
+rm -rf "$TAR_STAGE"
+mkdir -p "$TAR_STAGE"
+cp "$BIN" "$TAR_STAGE/tinytiro-linux"
+if [ -x "$CLI" ]; then
+    cp "$CLI" "$TAR_STAGE/tinytiro"
+fi
+cp "$ROOT/LICENSE" "$ROOT/LICENSE-tinyasr" "$ROOT/NOTICE" "$TAR_STAGE/"
+cp "$ROOT/docs/verification-linux.md" "$TAR_STAGE/CHECKLIST.md"
+rm -f "$ROOT/build/TinyTiro-Linux.tar.gz"
+tar -czf "$ROOT/build/TinyTiro-Linux.tar.gz" -C "$ROOT/build" "TinyTiro-Linux"
+echo "==> Packaged $ROOT/build/TinyTiro-Linux.tar.gz"

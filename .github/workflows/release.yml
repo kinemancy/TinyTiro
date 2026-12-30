@@ -1,0 +1,64 @@
+name: TinyTiro Release Assets
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.release.tag_name }}
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Build pinned tinyasr (MSVC)
+        shell: bash
+        run: ./scripts/build-tinyasr.sh
+      - name: Build Windows shell and CLI (release)
+        run: |
+          cargo build --release -p tinytiro-cli
+          cargo build --release --manifest-path apps/windows/Cargo.toml
+      - name: Package Windows portable zip
+        run: pwsh -NoProfile -ExecutionPolicy Bypass -File ./scripts/package-windows.ps1
+      - name: Upload Windows release asset
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "${{ github.event.release.tag_name }}" build/TinyTiro-Windows.zip --clobber
+
+  linux:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.release.tag_name }}
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Install system deps
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            pkg-config \
+            libasound2-dev libdbus-1-dev \
+            libfontconfig1-dev libfreetype-dev \
+            libx11-dev libxcb-shape0-dev libxcb-xfixes0-dev libxkbcommon-dev \
+            libxtst-dev
+      - name: Build pinned tinyasr
+        run: ./scripts/build-tinyasr.sh
+      - name: Build Linux shell and CLI (release)
+        run: |
+          cargo build --release -p tinytiro-cli
+          cargo build --release --manifest-path apps/linux/Cargo.toml
+      - name: Package Linux sample build
+        run: ./scripts/package-linux.sh
+      - name: Upload Linux release assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release upload "${{ github.event.release.tag_name }}" \
+            build/TinyTiro-Linux.tar.gz \
+            build/tinytiro_0.1.0-dev_amd64.deb \
+            --clobber
