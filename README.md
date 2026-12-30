@@ -9,7 +9,7 @@ Named after Marcus Tullius Tiro, Cicero’s secretary, known for taking dictatio
 <p>
 <a href="https://github.com/kinemancy/TinyTiro/releases/latest/download/TinyTiro-macOS.zip"><img alt="Download sample build for macOS" src="https://img.shields.io/badge/Download%20for%20macOS-sample%20build-000000?style=for-the-badge&amp;logo=apple&amp;logoColor=white"></a>
 <a href="https://github.com/kinemancy/TinyTiro/releases/latest/download/TinyTiro-Windows.zip"><img alt="Download sample build for Windows" src="https://img.shields.io/badge/Download%20for%20Windows-sample%20build-000000?style=for-the-badge&amp;logo=windows&amp;logoColor=white"></a>
-<a href="https://github.com/kinemancy/TinyTiro/releases/latest/download/TinyTiro-Linux.tar.gz"><img alt="Download sample build for Linux" src="https://img.shields.io/badge/Download%20for%20Linux-sample%20build-000000?style=for-the-badge&amp;logo=linux&amp;logoColor=white"></a>
+<a href="https://github.com/kinemancy/TinyTiro/releases/latest/download/TinyTiro-Linux.zip"><img alt="Download sample build for Linux" src="https://img.shields.io/badge/Download%20for%20Linux-sample%20build-000000?style=for-the-badge&amp;logo=linux&amp;logoColor=white"></a>
 </p>
 
 
@@ -32,8 +32,6 @@ Named after Marcus Tullius Tiro, Cicero’s secretary, known for taking dictatio
 | **macOS 14+** | Sample build via GitHub Releases | Apple silicon (`arm64`) sample package from `scripts/package-macos.sh`; ad-hoc signed and not notarized. First launch may require right-click **Open**. |
 | **Windows 10/11 x64** | Sample build via GitHub Releases | Portable unsigned `TinyTiro-Windows.zip` built and packaged in Windows CI (`tinytiro-windows.exe` + `tinytiro.exe`). No installer yet; native runtime verification checklist still in progress. |
 | **Linux (X11 / Wayland)** | Sample build via GitHub Releases | `TinyTiro-Linux.tar.gz` built and packaged in Ubuntu 24.04 CI, plus a `tinytiro_0.1.0-dev_amd64.deb` artifact. X11 supports global hotkeys and paste; Wayland uses a desktop shortcut plus clipboard/notification workflow. Native runtime verification checklist still in progress. |
-
-> No GitHub Release has been published from this commit yet. Linux and Windows CI builds check out and produce sample packages on every code change; publishing a GitHub Release attaches those packages to the release automatically. See [Publishing sample builds](#publishing-sample-builds).
 
 ## Screenshots
 
