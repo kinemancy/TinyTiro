@@ -4,6 +4,15 @@
 
 TinyTiro records a short thought, transcribes it locally with [tinyasr](https://github.com/dkaraush/tinyasr), and puts the exact text on your clipboard and at your cursor. No account, no cloud, no transcript history, and no LLM cleanup.
 
+Named after Marcus Tullius Tiro, Cicero’s secretary, known for taking dictation as part of his duties; and TinyASR.
+
+<p>
+<a href="https://github.com/kinemancy/TinyTiro/releases/latest/download/TinyTiro-macOS.zip"><img alt="Download sample build for macOS" src="https://img.shields.io/badge/Download%20for%20macOS-sample%20build-000000?style=for-the-badge&amp;logo=apple&amp;logoColor=white"></a>
+<img alt="Windows: in development" src="https://img.shields.io/badge/Windows-in%20development-6e7781?style=for-the-badge&amp;logo=windows&amp;logoColor=white">
+<img alt="Linux: in development" src="https://img.shields.io/badge/Linux-in%20development-6e7781?style=for-the-badge&amp;logo=linux&amp;logoColor=white">
+</p>
+
+
 ## Features
 
 - **One shortcut to dictate.** Press `⌥Space` (macOS) or `Ctrl+Alt+Space` (Windows/Linux) to start recording and press it again to stop. The verbatim transcript is placed on the clipboard and pasted into the active app, with no added trailing space or newline.
@@ -16,13 +25,7 @@ TinyTiro records a short thought, transcribes it locally with [tinyasr](https://
 - **Exact text, with paragraphs.** tinyasr's punctuation and paragraph model are preserved verbatim; transcript joining follows one shared rule across every platform and the CLI.
 - **Starts in English.** Fresh installs select English only and download nothing until you confirm. Add any other languages you need in onboarding or **Manage Languages…**.
 
-## Downloads and platform availability
-
-<p>
-<a href="https://github.com/kinemancy/TinyTiro/releases/latest/download/TinyTiro-macOS.zip"><img alt="Download sample build for macOS" src="https://img.shields.io/badge/Download%20for%20macOS-sample%20build-000000?style=for-the-badge&amp;logo=apple&amp;logoColor=white"></a>
-<img alt="Windows: in development" src="https://img.shields.io/badge/Windows-in%20development-6e7781?style=for-the-badge&amp;logo=windows&amp;logoColor=white">
-<img alt="Linux: in development" src="https://img.shields.io/badge/Linux-in%20development-6e7781?style=for-the-badge&amp;logo=linux&amp;logoColor=white">
-</p>
+## Platform availability
 
 | Platform | Availability | Notes |
 | --- | --- | --- |
