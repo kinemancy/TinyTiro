@@ -2,9 +2,9 @@ name: TinyTiro CI
 
 on:
   push:
-    branches: [main]
-    tags: ["v*"]
+    branches: [main, pre-prod]
   pull_request:
+    branches: [main, pre-prod]
 
 jobs:
   macos:
