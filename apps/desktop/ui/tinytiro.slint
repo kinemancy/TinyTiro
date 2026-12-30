@@ -4,7 +4,7 @@
 // variants expander, sibling hints, progress/cancel/retry, active reorder,
 // remove + pack-freeing note, disk usage, hotkey visibility, onboarding banner.
 
-import { Button, LineEdit, ListView, ProgressBar, ScrollView, VerticalBox, HorizontalBox } from "std-widgets.slint";
+import { Button, LineEdit, ListView, ProgressIndicator, ScrollView, VerticalBox, HorizontalBox } from "std-widgets.slint";
 
 export struct VariantItem {
     code: string,
@@ -234,7 +234,7 @@ export component LanguageManagerWindow inherits Window {
                                 color: #dc2626;
                                 wrap: word-wrap;
                             }
-                            if row.downloading: ProgressBar {
+                            if row.downloading: ProgressIndicator {
                                 progress: row.progress;
                             }
                         }
