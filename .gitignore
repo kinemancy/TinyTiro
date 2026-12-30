@@ -10,3 +10,4 @@ target/
 # Local raw test fixtures
 tests/clips/*.f32le
 *.zip
+/release-artifacts
