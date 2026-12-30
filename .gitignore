@@ -1,0 +1,11 @@
+# Build outputs and local measurement artifacts
+build/
+target/
+**/target/
+*.partial
+/tinyasr/
+.DS_Store
+*.log
+
+# Local raw test fixtures
+tests/clips/*.f32le

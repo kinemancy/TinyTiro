@@ -1,0 +1,15 @@
+// Root Slint entry point compiled by apps/windows/build.rs and apps/linux/build.rs.
+// Re-exports both windows/sheets so `slint::include_modules!()` exposes every
+// generated component and struct in one call.
+
+export {
+    VariantItem,
+    ActiveLangItem,
+    PackLangItem,
+    LanguageManagerWindow,
+} from "tinytiro.slint";
+
+export {
+    CalibrationCandidateItem,
+    CalibrationSheet,
+} from "calibration.slint";

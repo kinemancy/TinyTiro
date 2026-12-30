@@ -1,0 +1,325 @@
+// Shared Slint UI for TinyTiro's Windows and Linux shells (Apache-2.0).
+// Mirror of macOS LanguageManager.swift: searchable pack-grouped list,
+// English + native names (RTL/CJK-ready via Slint's shaping backend),
+// variants expander, sibling hints, progress/cancel/retry, active reorder,
+// remove + pack-freeing note, disk usage, hotkey visibility, onboarding banner.
+
+import { Button, LineEdit, ListView, ProgressBar, ScrollView, VerticalBox, HorizontalBox } from "std-widgets.slint";
+
+export struct VariantItem {
+    code: string,
+    name-en: string,
+    native-name: string,
+    variant-label: string,
+    active: bool,
+}
+
+export struct ActiveLangItem {
+    code: string,
+    name-en: string,
+    native-name: string,
+    pack-id: string,
+    pack-installed: bool,
+    current: bool,
+    frees-pack-on-remove: bool,
+    can-move-up: bool,
+    can-move-down: bool,
+}
+
+export struct PackLangItem {
+    pack-id: string,
+    code: string,
+    name-en: string,
+    native-name: string,
+    sibling-hint: string,
+    size-label: string,
+    installed: bool,
+    corrupted: bool,
+    downloading: bool,
+    progress: float,
+    error-message: string,
+    active: bool,
+    variant-count: int,
+    variants-expanded: bool,
+    variants: [VariantItem],
+}
+
+export component LanguageManagerWindow inherits Window {
+    title: onboarding ? "Welcome to TinyTiro" : "TinyTiro Languages";
+    preferred-width: 860px;
+    preferred-height: 720px;
+    min-width: 780px;
+    min-height: 600px;
+
+    in property <bool> onboarding: false;
+    in property <bool> wayland-mode: false;
+    in property <bool> ready-for-dictation: false;
+    in property <string> hotkey-toggle: "Ctrl+Alt+Space";
+    in property <string> hotkey-next: "Ctrl+Alt+Shift+Space";
+    in property <string> platform-hint: "";
+    in property <string> disk-usage: "0 MB";
+    in property <string> status-message: "";
+    in property <[ActiveLangItem]> active-languages: [];
+    in property <[PackLangItem]> catalog-languages: [];
+    in-out property <string> search-query: "";
+
+    callback search-changed(string);
+    callback set-current(string);
+    callback move-up(string);
+    callback move-down(string);
+    callback remove-language(string);
+    callback add-language(string);
+    callback download-pack(string);
+    callback cancel-download(string);
+    callback retry-download(string);
+    callback toggle-variants(string);
+    callback add-variant(string);
+    callback open-calibration();
+    callback finish-clicked();
+
+    VerticalBox {
+        padding: 18px;
+        spacing: 10px;
+
+        // Onboarding header banner (nothing downloads without confirmation)
+        if onboarding: Rectangle {
+            border-radius: 10px;
+            border-width: 1px;
+            border-color: #3b82f655;
+            background: #3b82f614;
+
+            VerticalBox {
+                padding: 12px;
+                spacing: 4px;
+                Text {
+                    text: "Welcome to TinyTiro";
+                    font-weight: 700;
+                    font-size: 14px;
+                }
+                Text {
+                    text: "Pick the languages you dictate in. Only the packs for your chosen languages are downloaded (shared models download with the first pack). Nothing downloads without your confirmation.";
+                    wrap: word-wrap;
+                    font-size: 12px;
+                }
+                if platform-hint != "": Text {
+                    text: platform-hint;
+                    wrap: word-wrap;
+                    font-size: 11px;
+                    color: #6b7280;
+                }
+            }
+        }
+
+        // Hotkey visibility (Wayland explains DE-shortcut workflow)
+        Text {
+            text: wayland-mode
+                ? "Wayland mode: bind a desktop shortcut to `tinytiro toggle`. Transcripts copy to the clipboard with a notification."
+                : "Shortcuts: " + hotkey-toggle + " to dictate · " + hotkey-next + " to cycle active languages.";
+            font-size: 11px;
+            color: #6b7280;
+            wrap: word-wrap;
+        }
+
+        // Search box (English name, native name, code, pack ID)
+        LineEdit {
+            placeholder-text: "Search languages or packs (English or native name)…";
+            text <=> root.search-query;
+            edited(text) => { root.search-changed(text); }
+        }
+
+        // Scrollable active list + catalog
+        ScrollView {
+            vertical-stretch: 1;
+
+            VerticalBox {
+                spacing: 8px;
+
+                Text {
+                    text: "Active languages — cycle order";
+                    font-weight: 700;
+                    font-size: 13px;
+                }
+
+                for item[idx] in active-languages: Rectangle {
+                    border-radius: 6px;
+                    background: item.current ? #3b82f612 : transparent;
+
+                    HorizontalBox {
+                        padding: 6px;
+                        spacing: 8px;
+
+                        VerticalBox {
+                            horizontal-stretch: 1;
+                            spacing: 2px;
+                            Text {
+                                text: (idx + 1) + ". " + item.native-name + " · " + item.name-en + " [" + item.code + "]";
+                                font-weight: item.current ? 700 : 500;
+                                font-size: 13px;
+                            }
+                            Text {
+                                text: item.pack-installed
+                                    ? ("Pack " + item.pack-id + " installed" + (item.frees-pack-on-remove ? " · removing frees this pack" : " · shared with another active language"))
+                                    : ("Pack " + item.pack-id + " missing — download required");
+                                font-size: 11px;
+                                color: item.pack-installed ? #6b7280 : #d97706;
+                            }
+                        }
+
+                        if item.current: Text {
+                            text: "Current";
+                            color: #2563eb;
+                            font-weight: 700;
+                            vertical-alignment: center;
+                        }
+                        if !item.current: Button {
+                            text: "Use";
+                            clicked => { root.set-current(item.code); }
+                        }
+                        if !item.pack-installed: Button {
+                            text: "Download";
+                            clicked => { root.download-pack(item.pack-id); }
+                        }
+                        Button {
+                            text: "↑";
+                            enabled: item.can-move-up;
+                            clicked => { root.move-up(item.code); }
+                        }
+                        Button {
+                            text: "↓";
+                            enabled: item.can-move-down;
+                            clicked => { root.move-down(item.code); }
+                        }
+                        Button {
+                            text: "Remove";
+                            enabled: active-languages.length > 1;
+                            clicked => { root.remove-language(item.code); }
+                        }
+                    }
+                }
+
+                Rectangle {
+                    height: 1px;
+                    background: #d1d5db;
+                }
+
+                Text {
+                    text: "All languages (grouped by pack)";
+                    font-weight: 700;
+                    font-size: 13px;
+                }
+
+                for row in catalog-languages: VerticalBox {
+                    spacing: 4px;
+
+                    HorizontalBox {
+                        spacing: 8px;
+
+                        VerticalBox {
+                            horizontal-stretch: 1;
+                            spacing: 2px;
+                            Text {
+                                text: row.name-en + " — " + row.native-name + " [" + row.code + "]";
+                                font-size: 13px;
+                            }
+                            Text {
+                                text: "Pack " + row.pack-id + " · " + row.size-label
+                                    + (row.sibling-hint != "" ? " · " + row.sibling-hint : "");
+                                font-size: 11px;
+                                color: #6b7280;
+                                wrap: word-wrap;
+                            }
+                            if row.error-message != "": Text {
+                                text: row.error-message;
+                                font-size: 11px;
+                                color: #dc2626;
+                                wrap: word-wrap;
+                            }
+                            if row.downloading: ProgressBar {
+                                progress: row.progress;
+                            }
+                        }
+
+                        if row.downloading: Button {
+                            text: "Cancel";
+                            clicked => { root.cancel-download(row.pack-id); }
+                        }
+                        if !row.downloading && row.error-message != "": Button {
+                            text: "Retry";
+                            clicked => { root.retry-download(row.pack-id); }
+                        }
+                        if !row.downloading && row.error-message == "" && (!row.installed || row.corrupted): Button {
+                            text: row.corrupted ? "Repair" : "Download";
+                            clicked => { root.download-pack(row.pack-id); }
+                        }
+                        if row.installed && !row.corrupted && !row.active: Button {
+                            text: "Add";
+                            clicked => { root.add-language(row.code); }
+                        }
+                        if row.active: Text {
+                            text: "Active";
+                            color: #16a34a;
+                            font-size: 11px;
+                            vertical-alignment: center;
+                        }
+                    }
+
+                    if row.variant-count > 0: HorizontalBox {
+                        padding-left: 16px;
+                        Button {
+                            text: row.variants-expanded
+                                ? ("Variants (" + row.variant-count + ") ▴")
+                                : ("Variants (" + row.variant-count + ") ▾");
+                            clicked => { root.toggle-variants(row.code); }
+                        }
+                    }
+
+                    if row.variants-expanded: VerticalBox {
+                        padding-left: 24px;
+                        spacing: 2px;
+                        for v in row.variants: HorizontalBox {
+                            spacing: 8px;
+                            Text {
+                                horizontal-stretch: 1;
+                                text: v.native-name + " · " + v.name-en + " [" + v.code + "]"
+                                    + (v.variant-label != "" ? " — " + v.variant-label : "");
+                                font-size: 12px;
+                            }
+                            if !v.active: Button {
+                                text: "Add";
+                                clicked => { root.add-variant(v.code); }
+                            }
+                            if v.active: Text {
+                                text: "Active";
+                                color: #16a34a;
+                                font-size: 11px;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // Footer: disk usage + status + calibration + Done/Start Dictating
+        HorizontalBox {
+            spacing: 10px;
+            Text {
+                text: "Models on disk: " + disk-usage + (status-message != "" ? " · " + status-message : "");
+                font-size: 11px;
+                color: #4b5563;
+                horizontal-stretch: 1;
+                vertical-alignment: center;
+                wrap: word-wrap;
+            }
+            Button {
+                text: "Detect from Voice…";
+                clicked => { root.open-calibration(); }
+            }
+            Button {
+                text: onboarding ? "Start Dictating" : "Done";
+                enabled: !onboarding || ready-for-dictation;
+                primary: true;
+                clicked => { root.finish-clicked(); }
+            }
+        }
+    }
+}

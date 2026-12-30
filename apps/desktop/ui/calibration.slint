@@ -1,0 +1,124 @@
+// Shared Slint calibration sheet (setup-only language picking via tinylid).
+// Audio stays in memory only and is discarded after detection; nothing is ever
+// auto-added or auto-downloaded without explicit user confirmation.
+
+import { Button, ComboBox, VerticalBox, HorizontalBox } from "std-widgets.slint";
+
+export struct CalibrationCandidateItem {
+    code: string,
+    name-en: string,
+    native-name: string,
+    pack-id: string,
+    probability-pct: int,
+}
+
+export component CalibrationSheet inherits Window {
+    title: "Detect Language from Voice";
+    preferred-width: 560px;
+    preferred-height: 480px;
+
+    in property <bool> needs-model: false;
+    in property <bool> recording: false;
+    in property <bool> analyzing: false;
+    in property <bool> sure: false;
+    in property <string> elapsed-label: "0.0 s";
+    in property <string> status-text: "Ready when you are. Press Start Recording and speak naturally.";
+    in property <[CalibrationCandidateItem]> candidates: [];
+    in property <[string]> manual-languages: [];
+    in-out property <string> selected-code: "";
+    in-out property <int> manual-index: -1;
+
+    callback download-calibration-model();
+    callback toggle-recording();
+    callback select-candidate(string);
+    callback manual-selected(int);
+    callback confirm-add();
+    callback cancel();
+
+    VerticalBox {
+        padding: 20px;
+        spacing: 12px;
+
+        Text {
+            text: "Say a natural sentence (8–10 seconds) in the language you want to add. Recording stays in memory and is discarded after detection. Nothing is added or downloaded until you confirm.";
+            wrap: word-wrap;
+            font-weight: 600;
+            font-size: 13px;
+        }
+
+        Text {
+            text: "Known limits: one clip = one language (repeat for more languages). Close pairs (Türkçe/Azərbaycan, Русский/Українська, Norsk/Dansk/Svenska) and very short clips are less reliable — that is what the confirmation step is for.";
+            wrap: word-wrap;
+            font-size: 11px;
+            color: #6b7280;
+        }
+
+        Text {
+            text: status-text;
+            wrap: word-wrap;
+            font-weight: 600;
+            font-size: 12px;
+        }
+
+        HorizontalBox {
+            spacing: 10px;
+            if needs-model: Button {
+                text: "Download Calibration Model";
+                primary: true;
+                clicked => { root.download-calibration-model(); }
+            }
+            if !needs-model: Button {
+                text: recording ? "Stop & Detect" : "Start Recording";
+                enabled: !analyzing;
+                clicked => { root.toggle-recording(); }
+            }
+            Text {
+                text: elapsed-label;
+                vertical-alignment: center;
+                font-size: 12px;
+            }
+        }
+
+        Text {
+            text: candidates.length > 0 && !sure
+                ? "Not sure — confirm below or pick manually:"
+                : "Detected language (top 3):";
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        VerticalBox {
+            spacing: 6px;
+            for c in candidates: Button {
+                text: c.native-name + " · " + c.name-en + " [" + c.code + "] — " + c.probability-pct + "% (pack " + c.pack-id + ")";
+                clicked => { root.select-candidate(c.code); }
+            }
+        }
+
+        Text {
+            text: "Not listed? Pick manually:";
+            font-size: 12px;
+        }
+
+        ComboBox {
+            model: manual-languages;
+            current-index <=> root.manual-index;
+            selected(_) => { root.manual-selected(root.manual-index); }
+        }
+
+        HorizontalBox {
+            alignment: end;
+            spacing: 8px;
+            Button {
+                text: "Cancel";
+                clicked => { root.cancel(); }
+            }
+            Button {
+                text: "Add Selected Language";
+                enabled: selected-code != "";
+                primary: true;
+                clicked => { root.confirm-add(); }
+            }
+        }
+    }
+}

@@ -1,0 +1,62 @@
+name: TinyTiro CI
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+
+jobs:
+  macos:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Build pinned tinyasr
+        run: ./scripts/build-tinyasr.sh
+      - name: Build core, desktop shared logic, and CLI
+        run: cargo test --workspace
+      - name: Build tinytiro CLI
+        run: ./scripts/build-tinytiro.sh
+      - name: Build TinyTiro.app (skip install)
+        env:
+          SKIP_INSTALL: "1"
+        run: ./scripts/build-app.sh
+      - name: Validate manifest and catalogue
+        run: |
+          ./scripts/build-cli.sh
+          ./catalog/generate.sh --check
+      - name: Run macOS headless checks
+        run: |
+          build/TinyTiro.app/Contents/MacOS/TinyTiro --selftest-language-cycle
+          build/TinyTiro.app/Contents/MacOS/TinyTiro --selftest-hotkey-dispatch
+          build/TinyTiro.app/Contents/MacOS/TinyTiro --selftest-ipc
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Build pinned tinyasr (MSVC)
+        shell: bash
+        run: ./scripts/build-tinyasr.sh
+      - name: Run workspace unit tests (core + desktop)
+        run: cargo test -p tinytiro-desktop -p tinytiro-cli
+      - name: Check Windows shell crate
+        run: cargo check --manifest-path apps/windows/Cargo.toml
+
+  linux:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Install system deps
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libasound2-dev libdbus-1-dev libx11-dev libxtst-dev xvfb
+      - name: Build pinned tinyasr
+        run: ./scripts/build-tinyasr.sh
+      - name: Run workspace unit tests (core + desktop)
+        run: cargo test -p tinytiro-desktop -p tinytiro-cli
+      - name: Check Linux shell crate under Xvfb
+        run: xvfb-run -a cargo check --manifest-path apps/linux/Cargo.toml

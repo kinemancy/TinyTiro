@@ -1,0 +1,15 @@
+TinyTiro
+Copyright (C) 2026 the TinyTiro contributors
+
+TinyTiro is licensed under the Apache License, Version 2.0. See LICENSE.
+
+TinyTiro links tinyasr (https://github.com/dkaraush/tinyasr), pinned at
+commit c2e03f26442ab2e4b9e14c3919a85eede2f86d84, licensed under the
+Apache License, Version 2.0. See LICENSE-tinyasr for the upstream license.
+
+The tinyasr language model files distributed or downloaded by TinyTiro are
+part of the tinyasr project and carry the Apache License, Version 2.0.
+
+Upstream tinyasr acknowledgements:
+- Models were trained primarily on YODAS v3 (ESPnet, CC BY 3.0).
+- Voice activity detection uses Silero VAD (MIT).

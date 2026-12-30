@@ -1,0 +1,15 @@
+[package]
+name = "tinytiro-cli"
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+description = "tinytiro command-line tool over tinytiro-core"
+
+[[bin]]
+name = "tinytiro"
+path = "src/main.rs"
+
+[dependencies]
+tinytiro-core = { path = "../core" }
+tinytiro-desktop = { path = "../apps/desktop" }
+serde_json = "1"

@@ -1,0 +1,11 @@
+This is a longer dictation test designed to exercise paragraph handling as well as ordinary punctuation and capitalization.The weather this morning was cold but clear, so I walked to the office instead of taking the bus. Along the way, I stopped at the bakery on the corner and bought two loaves of bread for the weekend. It was a small thing, but it made the start of the day feel much better.
+
+After I arrived, I spent an hour reviewing the project plan and checking the remaining open questions. The main decision was to keep the user interface simple and predictable, with one global shortcut and a menu bar picker for the supported languages. We also agreed that every failure should be visible to the user, because a silent failure is much harder to diagnose than a clear notification.
+
+The second task was to measure memory use and latency on the actual machine rather than relying on estimates. That measurement will tell us whether keeping the model warm between utterances is reasonable, while a large language model is also running.
+
+In the afternoon, I met with two colleagues to walk through the test cases. We covered short phrases, long recordings with several paragraphs, and a few edge cases, such as silence and very brief clips. The goal is to make sure that the right text is pasted into the active window, with no extra spaces or new lines added by the application. We finished the meeting with a short list of follow-up items and agreed to review the results again tomorrow morning.
+
+Before closing the day, I wrote down a few reminders for the rest of the week. On Wednesday, I need to check the backup routine and confirm that the archive can be restored without any special tools.
+
+On Thursday, there is a short design review, and I should bring the latest screenshots as well as the list of open bugs. Friday is reserved for writing documentation and cleaning up the repository so that someone else could build the project from scratch by following the instructions. I also want to test the installer one more time on a clean account to make sure that no hidden configuration is required.
