@@ -3,8 +3,14 @@ name: TinyTiro CI
 on:
   push:
     branches: [main, pre-prod]
+    paths-ignore:
+      - "**.md"
+      - "docs/**"
   pull_request:
     branches: [main, pre-prod]
+    paths-ignore:
+      - "**.md"
+      - "docs/**"
 
 jobs:
   macos:
